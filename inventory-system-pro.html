@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Inventarios Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Outfit', sans-serif;
+        }
+        
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .input-field:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .table-row {
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s ease;
+        }
+
+        .table-row:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-admin {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+        }
+
+        .badge-employee {
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            color: white;
+        }
+
+        .badge-demo {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+
+        .badge-entrada {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .badge-salida {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+
+        .badge-venta {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-slide-in {
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+        }
+
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.5);
+            border-radius: 4px;
+        }
+
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.7);
+        }
+
+        .demo-warning {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(217, 119, 6, 0.1) 100%);
+            border: 2px solid rgba(245, 158, 11, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                border-color: rgba(245, 158, 11, 0.5);
+            }
+            50% {
+                border-color: rgba(245, 158, 11, 0.8);
+            }
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- Login Screen -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl p-8 w-full max-w-md animate-slide-in">
+            <div class="text-center mb-8">
+                <div class="inline-block p-4 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 mb-4">
+                    <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-bold mb-2">Sistema de Inventarios Pro</h1>
+                <p class="text-gray-400">Ingresa tus credenciales</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Usuario</label>
+                    <input type="text" id="loginUsername" class="input-field w-full px-4 py-3 rounded-lg" placeholder="Ingresa tu usuario" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Contraseña</label>
+                    <input type="password" id="loginPassword" class="input-field w-full px-4 py-3 rounded-lg" placeholder="Ingresa tu contraseña" required>
+                </div>
+                <button type="submit" class="btn-primary w-full py-3 rounded-lg font-semibold transition-all">
+                    Iniciar Sesión
+                </button>
+            </form>
+
+            <div class="mt-8 pt-6 border-t border-gray-700">
+                <div class="demo-warning p-4 rounded-lg mb-4">
+                    <div class="flex items-center mb-2">
+                        <svg class="w-5 h-5 text-orange-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                        <p class="text-sm font-bold text-orange-400">⚠️ USUARIOS DEMO - UN SOLO USO</p>
+                    </div>
+                    <p class="text-xs text-gray-300">Los usuarios demo se eliminan automáticamente al cerrar sesión</p>
+                </div>
+                
+                <p class="text-sm text-gray-400 text-center mb-4">Usuarios de prueba:</p>
+                <div class="space-y-2 text-xs mono">
+                    <div class="bg-purple-900/30 p-3 rounded-lg">
+                        <p class="text-purple-300 font-semibold">ADMINISTRADOR DEMO</p>
+                        <p>Usuario: <span class="text-white">admin_demo</span></p>
+                        <p>Contraseña: <span class="text-white">demo123</span></p>
+                    </div>
+                    <div class="bg-cyan-900/30 p-3 rounded-lg">
+                        <p class="text-cyan-300 font-semibold">EMPLEADO DEMO</p>
+                        <p>Usuario: <span class="text-white">emp_demo</span></p>
+                        <p>Contraseña: <span class="text-white">demo123</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="appScreen" class="hidden">
+        <!-- Header -->
+        <header class="glass-card border-b border-gray-700">
+            <div class="container mx-auto px-4 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="p-2 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold">Sistema de Inventarios Pro</h1>
+                            <p class="text-sm text-gray-400" id="headerSubtitle">Gestión Empresarial</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="text-right">
+                            <p class="font-semibold" id="currentUserName">Usuario</p>
+                            <div id="currentUserRoleContainer">
+                                <span class="badge" id="currentUserRole">ROL</span>
+                            </div>
+                        </div>
+                        <button onclick="logout()" class="btn-danger px-4 py-2 rounded-lg font-semibold transition-all">
+                            Cerrar Sesión
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="container mx-auto px-4 py-4">
+            <div class="glass-card rounded-xl p-2 inline-flex flex-wrap space-x-2" id="navigationMenu">
+                <!-- Navigation buttons will be generated dynamically -->
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="container mx-auto px-4 pb-8">
+            <!-- Dashboard View -->
+            <div id="dashboardView" class="view-content hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="glass-card rounded-xl p-6 animate-slide-in">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-3 rounded-xl bg-blue-500/20">
+                                <svg class="w-8 h-8 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="text-gray-400 text-sm mb-1">Total Productos</h3>
+                        <p class="text-3xl font-bold" id="statTotalProducts">0</p>
+                    </div>
+
+                    <div class="glass-card rounded-xl p-6 animate-slide-in" style="animation-delay: 0.1s">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-3 rounded-xl bg-green-500/20">
+                                <svg class="w-8 h-8 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="text-gray-400 text-sm mb-1">Stock Total</h3>
+                        <p class="text-3xl font-bold" id="statTotalStock">0</p>
+                    </div>
+
+                    <div class="glass-card rounded-xl p-6 animate-slide-in" style="animation-delay: 0.2s">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-3 rounded-xl bg-orange-500/20">
+                                <svg class="w-8 h-8 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="text-gray-400 text-sm mb-1">Stock Bajo</h3>
+                        <p class="text-3xl font-bold" id="statLowStock">0</p>
+                    </div>
+
+                    <div class="glass-card rounded-xl p-6 animate-slide-in" style="animation-delay: 0.3s">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-3 rounded-xl bg-purple-500/20">
+                                <svg class="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="text-gray-400 text-sm mb-1">Movimientos Hoy</h3>
+                        <p class="text-3xl font-bold" id="statMovementsToday">0</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="glass-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-4 flex items-center">
+                            <svg class="w-6 h-6 mr-2 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                            </svg>
+                            Productos con Stock Bajo
+                        </h3>
+                        <div id="lowStockList" class="space-y-2 max-h-96 overflow-y-auto scrollbar-thin">
+                            <!-- Low stock items will be listed here -->
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-4 flex items-center">
+                            <svg class="w-6 h-6 mr-2 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                            </svg>
+                            Productos Más Vendidos
+                        </h3>
+                        <div id="topProductsList" class="space-y-2 max-h-96 overflow-y-auto scrollbar-thin">
+                            <!-- Top products will be listed here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products View -->
+            <div id="productsView" class="view-content hidden">
+                <div class="glass-card rounded-xl p-6 mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                        <h2 class="text-2xl font-bold mb-4 md:mb-0">Gestión de Productos</h2>
+                        <button onclick="openProductModal()" class="btn-primary px-6 py-3 rounded-lg font-semibold transition-all" id="addProductBtn">
+                            + Nuevo Producto
+                        </button>
+                    </div>
+
+                    <div class="mb-4 flex flex-col md:flex-row gap-4">
+                        <input type="text" id="searchProduct" placeholder="Buscar productos..." class="input-field flex-1 px-4 py-2 rounded-lg" oninput="filterProducts()">
+                        <select id="filterCategory" class="input-field px-4 py-2 rounded-lg" onchange="filterProducts()">
+                            <option value="">Todas las categorías</option>
+                        </select>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b border-gray-700">
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-300">ID</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-300">Nombre</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-300">Categoría</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-300">Cantidad</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-300">Precio</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-300">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody">
+                                <!-- Products will be listed here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Movements View -->
+            <div id="movementsView" class="view-content hidden">
+                <div class="glass-card rounded-xl p-6 mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                        <h2 class="text-2xl font-bold mb-4 md:mb-0">Registro de Movimientos</h2>
+                        <div class="flex gap-2">
+                            <button onclick="openEntryModal()" class="btn-success px-6 py-3 rounded-lg font-semibold transition-all" id="addEntryBtn">
+                                + Entrada
+                            </button>
+                            <button onclick="openSaleModal()" class="btn-warning px-6 py-3 rounded-lg font-semibold transition-all" id="addSaleBtn">
+                                + Venta
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mb-4 flex flex-col md:flex-row gap-4">
+                        <select id="filterMovementType" class="input-field px-4 py-2 rounded-lg" onchange="filterMovements()">
+                            <option value="">Todos los tipos</option>
+                            <option value="ENTRADA">Entradas</option>
+                            <option value="VENTA">Ventas</option>
+                        </select>
+                        <input type="date" id="filterMovementDate" class="input-field px-4 py-2 rounded-lg" onchange="filterMovements()">
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b border-gray-700">
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-300">ID Factura</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-300">Tipo</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-300">Realizado Por</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-300">Fecha</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-300">Total</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-300">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="movementsTableBody">
+                                <!-- Movements will be listed here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories View (Admin Only) -->
+            <div id="categoriesView" class="view-content hidden">
+                <div class="glass-card rounded-xl p-6 mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                        <h2 class="text-2xl font-bold mb-4 md:mb-0">Gestión de Categorías</h2>
+                        <button onclick="openCategoryModal()" class="btn-primary px-6 py-3 rounded-lg font-semibold transition-all">
+                            + Nueva Categoría
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="categoriesList">
+                        <!-- Categories will be listed here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users View (Admin Only) -->
+            <div id="usersView" class="view-content hidden">
+                <div class="glass-card rounded-xl p-6 mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                        <h2 class="text-2xl font-bold mb-4 md:mb-0">Gestión de Usuarios</h2>
+                        <button onclick="openUserModal()" class="btn-primary px-6 py-3 rounded-lg font-semibold transition-all">
+                            + Nuevo Usuario
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b border-gray-700">
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-300">ID</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-300">Nombre</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-300">Usuario</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-300">Correo</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-300">Rol</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-300">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <!-- Users will be listed here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="modal-overlay absolute inset-0" onclick="closeProductModal()"></div>
+        <div class="glass-card rounded-2xl p-6 w-full max-w-md relative z-10 animate-slide-in">
+            <h3 class="text-2xl font-bold mb-6" id="productModalTitle">Nuevo Producto</h3>
+            <form id="productForm" class="space-y-4">
+                <input type="hidden" id="productId">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Nombre del Producto</label>
+                    <input type="text" id="productName" class="input-field w-full px-4 py-2 rounded-lg" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Categoría</label>
+                    <select id="productCategory" class="input-field w-full px-4 py-2 rounded-lg" required>
+                        <option value="">Seleccionar categoría</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Cantidad Inicial</label>
+                    <input type="number" id="productQuantity" class="input-field w-full px-4 py-2 rounded-lg" min="0" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Precio Unitario ($)</label>
+                    <input type="number" id="productPrice" class="input-field w-full px-4 py-2 rounded-lg" min="0" step="0.01" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Stock Mínimo</label>
+                    <input type="number" id="productMinStock" class="input-field w-full px-4 py-2 rounded-lg" min="0" required>
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="submit" class="btn-primary flex-1 py-3 rounded-lg font-semibold transition-all">
+                        Guardar
+                    </button>
+                    <button type="button" onclick="closeProductModal()" class="btn-danger flex-1 py-3 rounded-lg font-semibold transition-all">
+                        Cancelar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Entry Modal -->
+    <div id="entryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="modal-overlay absolute inset-0" onclick="closeEntryModal()"></div>
+        <div class="glass-card rounded-2xl p-6 w-full max-w-2xl relative z-10 animate-slide-in max-h-[90vh] overflow-y-auto scrollbar-thin">
+            <h3 class="text-2xl font-bold mb-6">Registrar Entrada de Productos</h3>
+            <form id="entryForm">
+                <div class="space-y-4 mb-6" id="entryProductsList">
+                    <div class="entry-product-item glass-card p-4 rounded-lg">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Producto</label>
+                                <select class="entry-product-select input-field w-full px-4 py-2 rounded-lg" required>
+                                    <option value="">Seleccionar producto</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Cantidad</label>
+                                <input type="number" class="entry-product-quantity input-field w-full px-4 py-2 rounded-lg" min="1" required>
+                            </div>
+                            <div class="flex items-end">
+                                <button type="button" onclick="removeEntryProduct(this)" class="btn-danger w-full py-2 rounded-lg font-semibold transition-all">
+                                    Eliminar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" onclick="addEntryProduct()" class="btn-success w-full py-2 rounded-lg font-semibold transition-all mb-6">
+                    + Agregar Otro Producto
+                </button>
+                <div class="flex gap-3">
+                    <button type="submit" class="btn-primary flex-1 py-3 rounded-lg font-semibold transition-all">
+                        Registrar Entrada
+                    </button>
+                    <button type="button" onclick="closeEntryModal()" class="btn-danger flex-1 py-3 rounded-lg font-semibold transition-all">
+                        Cancelar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sale Modal -->
+    <div id="saleModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="modal-overlay absolute inset-0" onclick="closeSaleModal()"></div>
+        <div class="glass-card rounded-2xl p-6 w-full max-w-2xl relative z-10 animate-slide-in max-h-[90vh] overflow-y-auto scrollbar-thin">
+            <h3 class="text-2xl font-bold mb-6">Registrar Venta</h3>
+            <form id="saleForm">
+                <div class="space-y-4 mb-6" id="saleProductsList">
+                    <div class="sale-product-item glass-card p-4 rounded-lg">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Producto</label>
+                                <select class="sale-product-select input-field w-full px-4 py-2 rounded-lg" required onchange="updateSaleProductPrice(this)">
+                                    <option value="">Seleccionar producto</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Cantidad</label>
+                                <input type="number" class="sale-product-quantity input-field w-full px-4 py-2 rounded-lg" min="1" required onchange="updateSaleProductTotal(this)">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Precio Unit.</label>
+                                <input type="number" class="sale-product-price input-field w-full px-4 py-2 rounded-lg" readonly>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Total</label>
+                                <input type="number" class="sale-product-total input-field w-full px-4 py-2 rounded-lg" readonly>
+                            </div>
+                        </div>
+                        <button type="button" onclick="removeSaleProduct(this)" class="btn-danger w-full mt-3 py-2 rounded-lg font-semibold transition-all">
+                            Eliminar
+                        </button>
+                    </div>
+                </div>
+                <button type="button" onclick="addSaleProduct()" class="btn-success w-full py-2 rounded-lg font-semibold transition-all mb-4">
+                    + Agregar Otro Producto
+                </button>
+                <div class="glass-card p-4 rounded-lg mb-6">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xl font-bold">TOTAL FACTURA:</span>
+                        <span class="text-3xl font-bold text-green-400" id="saleGrandTotal">$0.00</span>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <button type="submit" class="btn-primary flex-1 py-3 rounded-lg font-semibold transition-all">
+                        Registrar Venta
+                    </button>
+                    <button type="button" onclick="closeSaleModal()" class="btn-danger flex-1 py-3 rounded-lg font-semibold transition-all">
+                        Cancelar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Category Modal -->
+    <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="modal-overlay absolute inset-0" onclick="closeCategoryModal()"></div>
+        <div class="glass-card rounded-2xl p-6 w-full max-w-md relative z-10 animate-slide-in">
+            <h3 class="text-2xl font-bold mb-6">Nueva Categoría</h3>
+            <form id="categoryForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Nombre de la Categoría</label>
+                    <input type="text" id="categoryName" class="input-field w-full px-4 py-2 rounded-lg" required>
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="submit" class="btn-primary flex-1 py-3 rounded-lg font-semibold transition-all">
+                        Guardar
+                    </button>
+                    <button type="button" onclick="closeCategoryModal()" class="btn-danger flex-1 py-3 rounded-lg font-semibold transition-all">
+                        Cancelar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Modal -->
+    <div id="userModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="modal-overlay absolute inset-0" onclick="closeUserModal()"></div>
+        <div class="glass-card rounded-2xl p-6 w-full max-w-md relative z-10 animate-slide-in">
+            <h3 class="text-2xl font-bold mb-6" id="userModalTitle">Nuevo Usuario</h3>
+            <form id="userForm" class="space-y-4">
+                <input type="hidden" id="userId">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Nombre Completo</label>
+                    <input type="text" id="userName" class="input-field w-full px-4 py-2 rounded-lg" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Usuario</label>
+                    <input type="text" id="userUsername" class="input-field w-full px-4 py-2 rounded-lg" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Correo Electrónico</label>
+                    <input type="email" id="userEmail" class="input-field w-full px-4 py-2 rounded-lg" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Contraseña</label>
+                    <input type="password" id="userPassword" class="input-field w-full px-4 py-2 rounded-lg" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Rol</label>
+                    <select id="userRole" class="input-field w-full px-4 py-2 rounded-lg" required>
+                        <option value="">Seleccionar rol</option>
+                        <option value="ADMINISTRADOR">Administrador</option>
+                        <option value="EMPLEADO">Empleado</option>
+                    </select>
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="submit" class="btn-primary flex-1 py-3 rounded-lg font-semibold transition-all">
+                        Guardar
+                    </button>
+                    <button type="button" onclick="closeUserModal()" class="btn-danger flex-1 py-3 rounded-lg font-semibold transition-all">
+                        Cancelar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Movement Detail Modal -->
+    <div id="movementDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="modal-overlay absolute inset-0" onclick="closeMovementDetailModal()"></div>
+        <div class="glass-card rounded-2xl p-6 w-full max-w-2xl relative z-10 animate-slide-in max-h-[90vh] overflow-y-auto scrollbar-thin">
+            <h3 class="text-2xl font-bold mb-6">Detalle del Movimiento</h3>
+            <div id="movementDetailContent">
+                <!-- Movement details will be displayed here -->
+            </div>
+            <button onclick="closeMovementDetailModal()" class="btn-primary w-full py-3 rounded-lg font-semibold transition-all mt-6">
+                Cerrar
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ========== DATA STRUCTURE ==========
+        let appData = {
+            users: [],
+            products: [],
+            categories: ['Electrónica', 'Ropa', 'Alimentos', 'Bebidas', 'Limpieza', 'Otros'],
+            movements: [],
+            nextUserId: 1,
+            nextProductId: 1,
+            nextInvoiceId: 1
+        };
+
+        let currentUser = null;
+        let currentView = 'dashboard';
+
+        // ========== INITIALIZATION ==========
+        function initApp() {
+            loadData();
+            checkDemoUsers();
+            setupEventListeners();
+            showLoginScreen();
+        }
+
+        function loadData() {
+            const savedData = localStorage.getItem('inventorySystemData');
+            if (savedData) {
+                const parsed = JSON.parse(savedData);
+                appData = { ...appData, ...parsed };
+            } else {
+                // Initialize with sample data
+                initializeSampleData();
+                saveData();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('inventorySystemData', JSON.stringify(appData));
+        }
+
+        function initializeSampleData() {
+            // Create demo users
+            appData.users = [
+                { 
+                    id: 1, 
+                    username: 'admin_demo', 
+                    password: 'demo123', 
+                    name: 'Administrador Demo', 
+                    email: 'admin@demo.com', 
+                    role: 'ADMINISTRADOR',
+                    isDemo: true
+                },
+                { 
+                    id: 2, 
+                    username: 'emp_demo', 
+                    password: 'demo123', 
+                    name: 'Empleado Demo', 
+                    email: 'empleado@demo.com', 
+                    role: 'EMPLEADO',
+                    isDemo: true
+                }
+            ];
+            appData.nextUserId = 3;
+
+            appData.products = [
+                { id: 1, name: 'Laptop HP', category: 'Electrónica', quantity: 15, price: 899.99, minStock: 5 },
+                { id: 2, name: 'Mouse Logitech', category: 'Electrónica', quantity: 50, price: 29.99, minStock: 10 },
+                { id: 3, name: 'Teclado Mecánico', category: 'Electrónica', quantity: 3, price: 79.99, minStock: 5 },
+                { id: 4, name: 'Monitor 24"', category: 'Electrónica', quantity: 8, price: 199.99, minStock: 3 },
+                { id: 5, name: 'Coca Cola 2L', category: 'Bebidas', quantity: 100, price: 2.50, minStock: 20 }
+            ];
+            appData.nextProductId = 6;
+
+            const today = new Date().toISOString().split('T')[0];
+            appData.movements = [
+                {
+                    invoiceId: 1,
+                    type: 'ENTRADA',
+                    date: today,
+                    userId: 2,
+                    userName: 'Empleado Demo',
+                    products: [
+                        { productId: 1, productName: 'Laptop HP', quantity: 10, price: 899.99, total: 8999.90 }
+                    ],
+                    total: 8999.90
+                },
+                {
+                    invoiceId: 2,
+                    type: 'VENTA',
+                    date: today,
+                    userId: 2,
+                    userName: 'Empleado Demo',
+                    products: [
+                        { productId: 2, productName: 'Mouse Logitech', quantity: 5, price: 29.99, total: 149.95 },
+                        { productId: 3, productName: 'Teclado Mecánico', quantity: 2, price: 79.99, total: 159.98 }
+                    ],
+                    total: 309.93
+                }
+            ];
+            appData.nextInvoiceId = 3;
+        }
+
+        function checkDemoUsers() {
+            // Remove demo users that are marked for deletion
+            const usersToDelete = localStorage.getItem('demoUsersToDelete');
+            if (usersToDelete) {
+                const usernames = JSON.parse(usersToDelete);
+                appData.users = appData.users.filter(u => !usernames.includes(u.username));
+                localStorage.removeItem('demoUsersToDelete');
+                saveData();
+            }
+        }
+
+        // ========== EVENT LISTENERS ==========
+        function setupEventListeners() {
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('productForm').addEventListener('submit', handleProductSubmit);
+            document.getElementById('entryForm').addEventListener('submit', handleEntrySubmit);
+            document.getElementById('saleForm').addEventListener('submit', handleSaleSubmit);
+            document.getElementById('categoryForm').addEventListener('submit', handleCategorySubmit);
+            document.getElementById('userForm').addEventListener('submit', handleUserSubmit);
+        }
+
+        // ========== LOGIN ==========
+        function showLoginScreen() {
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('appScreen').classList.add('hidden');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            const user = appData.users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                showAppScreen();
+            } else {
+                alert('Usuario o contraseña incorrectos');
+            }
+        }
+
+        function logout() {
+            if (currentUser && currentUser.isDemo) {
+                if (confirm('⚠️ ATENCIÓN: Este es un usuario DEMO. Al cerrar sesión, este usuario será eliminado permanentemente. ¿Deseas continuar?')) {
+                    // Mark demo user for deletion
+                    const usersToDelete = localStorage.getItem('demoUsersToDelete');
+                    const list = usersToDelete ? JSON.parse(usersToDelete) : [];
+                    list.push(currentUser.username);
+                    localStorage.setItem('demoUsersToDelete', JSON.stringify(list));
+                    
+                    currentUser = null;
+                    document.getElementById('loginUsername').value = '';
+                    document.getElementById('loginPassword').value = '';
+                    
+                    // Reload to apply demo user deletion
+                    location.reload();
+                }
+            } else {
+                currentUser = null;
+                document.getElementById('loginUsername').value = '';
+                document.getElementById('loginPassword').value = '';
+                showLoginScreen();
+            }
+        }
+
+        function showAppScreen() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('appScreen').classList.remove('hidden');
+            
+            // Update header
+            document.getElementById('currentUserName').textContent = currentUser.name;
+            const roleElement = document.getElementById('currentUserRole');
+            roleElement.textContent = currentUser.role;
+            
+            if (currentUser.isDemo) {
+                roleElement.className = 'badge badge-demo';
+                document.getElementById('currentUserRoleContainer').innerHTML = `
+                    <span class="badge badge-demo">${currentUser.role} (DEMO)</span>
+                `;
+            } else {
+                roleElement.className = currentUser.role === 'ADMINISTRADOR' ? 'badge badge-admin' : 'badge badge-employee';
+            }
+
+            // Setup navigation
+            setupNavigation();
+            
+            // Show dashboard
+            showView('dashboard');
+        }
+
+        // ========== NAVIGATION ==========
+        function setupNavigation() {
+            const nav = document.getElementById('navigationMenu');
+            nav.innerHTML = '';
+
+            const navItems = [
+                { id: 'dashboard', label: 'Dashboard', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6', roles: ['ADMINISTRADOR', 'EMPLEADO'] },
+                { id: 'products', label: 'Productos', icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4', roles: ['ADMINISTRADOR', 'EMPLEADO'] },
+                { id: 'movements', label: 'Movimientos', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2', roles: ['ADMINISTRADOR', 'EMPLEADO'] },
+                { id: 'categories', label: 'Categorías', icon: 'M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z', roles: ['ADMINISTRADOR'] },
+                { id: 'users', label: 'Usuarios', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z', roles: ['ADMINISTRADOR'] }
+            ];
+
+            navItems.forEach(item => {
+                if (item.roles.includes(currentUser.role)) {
+                    const button = document.createElement('button');
+                    button.className = 'px-6 py-3 rounded-lg font-semibold transition-all flex items-center space-x-2';
+                    button.onclick = () => showView(item.id);
+                    button.innerHTML = `
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${item.icon}"/>
+                        </svg>
+                        <span>${item.label}</span>
+                    `;
+                    nav.appendChild(button);
+                }
+            });
+
+            updateNavigationActive();
+        }
+
+        function updateNavigationActive() {
+            const buttons = document.querySelectorAll('#navigationMenu button');
+            buttons.forEach((btn, index) => {
+                const views = currentUser.role === 'ADMINISTRADOR' 
+                    ? ['dashboard', 'products', 'movements', 'categories', 'users']
+                    : ['dashboard', 'products', 'movements'];
+                const viewId = views[index];
+                
+                if (viewId === currentView) {
+                    btn.classList.add('bg-blue-600');
+                } else {
+                    btn.classList.remove('bg-blue-600');
+                }
+            });
+        }
+
+        function showView(viewId) {
+            currentView = viewId;
+            
+            // Hide all views
+            document.querySelectorAll('.view-content').forEach(view => {
+                view.classList.add('hidden');
+            });
+
+            // Show selected view
+            document.getElementById(`${viewId}View`).classList.remove('hidden');
+            
+            // Update navigation
+            updateNavigationActive();
+
+            // Render content
+            switch(viewId) {
+                case 'dashboard':
+                    renderDashboard();
+                    break;
+                case 'products':
+                    renderProducts();
+                    break;
+                case 'movements':
+                    renderMovements();
+                    break;
+                case 'categories':
+                    renderCategories();
+                    break;
+                case 'users':
+                    renderUsers();
+                    break;
+            }
+        }
+
+        // ========== DASHBOARD ==========
+        function renderDashboard() {
+            const totalProducts = appData.products.length;
+            const totalStock = appData.products.reduce((sum, p) => sum + p.quantity, 0);
+            const lowStock = appData.products.filter(p => p.quantity <= p.minStock).length;
+            
+            const today = new Date().toISOString().split('T')[0];
+            const movementsToday = appData.movements.filter(m => m.date === today).length;
+
+            document.getElementById('statTotalProducts').textContent = totalProducts;
+            document.getElementById('statTotalStock').textContent = totalStock;
+            document.getElementById('statLowStock').textContent = lowStock;
+            document.getElementById('statMovementsToday').textContent = movementsToday;
+
+            const lowStockProducts = appData.products.filter(p => p.quantity <= p.minStock);
+            const lowStockList = document.getElementById('lowStockList');
+            
+            if (lowStockProducts.length === 0) {
+                lowStockList.innerHTML = '<p class="text-gray-400">No hay productos con stock bajo</p>';
+            } else {
+                lowStockList.innerHTML = lowStockProducts.map(product => `
+                    <div class="table-row p-4 rounded-lg">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="font-semibold">${product.name}</p>
+                                <p class="text-sm text-gray-400">Stock actual: ${product.quantity} | Mínimo: ${product.minStock}</p>
+                            </div>
+                            <span class="badge badge-salida">${product.quantity} unidades</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const productSales = {};
+            appData.movements.filter(m => m.type === 'VENTA').forEach(movement => {
+                movement.products.forEach(item => {
+                    if (!productSales[item.productId]) {
+                        productSales[item.productId] = { name: item.productName, quantity: 0, revenue: 0 };
+                    }
+                    productSales[item.productId].quantity += item.quantity;
+                    productSales[item.productId].revenue += item.total;
+                });
+            });
+
+            const topProducts = Object.values(productSales)
+                .sort((a, b) => b.quantity - a.quantity)
+                .slice(0, 5);
+
+            const topProductsList = document.getElementById('topProductsList');
+            
+            if (topProducts.length === 0) {
+                topProductsList.innerHTML = '<p class="text-gray-400">No hay ventas registradas</p>';
+            } else {
+                topProductsList.innerHTML = topProducts.map(product => `
+                    <div class="table-row p-4 rounded-lg">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="font-semibold">${product.name}</p>
+                                <p class="text-sm text-gray-400">Ingresos: $${product.revenue.toFixed(2)}</p>
+                            </div>
+                            <span class="badge badge-venta">${product.quantity} vendidos</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // ========== PRODUCTS ==========
+        function renderProducts() {
+            const tbody = document.getElementById('productsTableBody');
+            const filteredProducts = getFilteredProducts();
+
+            if (filteredProducts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-gray-400">No hay productos para mostrar</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filteredProducts.map(product => `
+                <tr class="table-row">
+                    <td class="py-4 px-4 mono font-semibold">#${String(product.id).padStart(4, '0')}</td>
+                    <td class="py-4 px-4 font-semibold">${product.name}</td>
+                    <td class="py-4 px-4">${product.category}</td>
+                    <td class="py-4 px-4">
+                        <span class="badge ${product.quantity <= product.minStock ? 'badge-salida' : 'badge-entrada'}">
+                            ${product.quantity} unidades
+                        </span>
+                    </td>
+                    <td class="py-4 px-4 font-semibold text-green-400">$${product.price.toFixed(2)}</td>
+                    <td class="py-4 px-4">
+                        <div class="flex gap-2">
+                            ${currentUser.role === 'ADMINISTRADOR' ? `
+                                <button onclick="editProduct(${product.id})" class="btn-warning px-3 py-1 rounded text-sm font-semibold transition-all">
+                                    Editar
+                                </button>
+                                <button onclick="deleteProduct(${product.id})" class="btn-danger px-3 py-1 rounded text-sm font-semibold transition-all">
+                                    Eliminar
+                                </button>
+                            ` : `
+                                <span class="text-gray-500 text-sm">Sin permisos</span>
+                            `}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+
+            updateCategoryFilter();
+        }
+
+        function updateCategoryFilter() {
+            const select = document.getElementById('filterCategory');
+            select.innerHTML = '<option value="">Todas las categorías</option>' +
+                appData.categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+        }
+
+        function getFilteredProducts() {
+            let products = [...appData.products];
+            
+            const searchTerm = document.getElementById('searchProduct').value.toLowerCase();
+            const category = document.getElementById('filterCategory').value;
+
+            if (searchTerm) {
+                products = products.filter(p => 
+                    p.name.toLowerCase().includes(searchTerm) ||
+                    p.id.toString().includes(searchTerm)
+                );
+            }
+
+            if (category) {
+                products = products.filter(p => p.category === category);
+            }
+
+            return products;
+        }
+
+        function filterProducts() {
+            renderProducts();
+        }
+
+        // ========== PRODUCT MODAL ==========
+        function openProductModal(productId = null) {
+            const modal = document.getElementById('productModal');
+            const form = document.getElementById('productForm');
+            const title = document.getElementById('productModalTitle');
+
+            form.reset();
+            
+            if (productId) {
+                const product = appData.products.find(p => p.id === productId);
+                if (product) {
+                    title.textContent = 'Editar Producto';
+                    document.getElementById('productId').value = product.id;
+                    document.getElementById('productName').value = product.name;
+                    document.getElementById('productCategory').value = product.category;
+                    document.getElementById('productQuantity').value = product.quantity;
+                    document.getElementById('productPrice').value = product.price;
+                    document.getElementById('productMinStock').value = product.minStock;
+                }
+            } else {
+                title.textContent = 'Nuevo Producto';
+                document.getElementById('productId').value = '';
+            }
+
+            const categorySelect = document.getElementById('productCategory');
+            categorySelect.innerHTML = '<option value="">Seleccionar categoría</option>' +
+                appData.categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeProductModal() {
+            document.getElementById('productModal').classList.add('hidden');
+            document.getElementById('productModal').classList.remove('flex');
+        }
+
+        function handleProductSubmit(e) {
+            e.preventDefault();
+            
+            const productId = document.getElementById('productId').value;
+            const productData = {
+                name: document.getElementById('productName').value,
+                category: document.getElementById('productCategory').value,
+                quantity: parseInt(document.getElementById('productQuantity').value),
+                price: parseFloat(document.getElementById('productPrice').value),
+                minStock: parseInt(document.getElementById('productMinStock').value)
+            };
+
+            if (productId) {
+                const index = appData.products.findIndex(p => p.id == productId);
+                appData.products[index] = { ...appData.products[index], ...productData };
+            } else {
+                productData.id = appData.nextProductId++;
+                appData.products.push(productData);
+            }
+
+            saveData();
+            closeProductModal();
+            renderProducts();
+        }
+
+        function editProduct(productId) {
+            openProductModal(productId);
+        }
+
+        function deleteProduct(productId) {
+            if (confirm('¿Estás seguro de que deseas eliminar este producto?')) {
+                appData.products = appData.products.filter(p => p.id !== productId);
+                saveData();
+                renderProducts();
+            }
+        }
+
+        // ========== MOVEMENTS ==========
+        function renderMovements() {
+            const tbody = document.getElementById('movementsTableBody');
+            const filteredMovements = getFilteredMovements();
+
+            if (filteredMovements.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-gray-400">No hay movimientos para mostrar</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filteredMovements.map(movement => `
+                <tr class="table-row">
+                    <td class="py-4 px-4 mono font-semibold">#${String(movement.invoiceId).padStart(6, '0')}</td>
+                    <td class="py-4 px-4">
+                        <span class="badge ${movement.type === 'ENTRADA' ? 'badge-entrada' : 'badge-venta'}">
+                            ${movement.type}
+                        </span>
+                    </td>
+                    <td class="py-4 px-4">
+                        <p class="font-semibold">${movement.userName}</p>
+                        <p class="text-xs text-gray-400 mono">ID: ${movement.userId}</p>
+                    </td>
+                    <td class="py-4 px-4">${formatDate(movement.date)}</td>
+                    <td class="py-4 px-4 font-semibold text-green-400">$${movement.total.toFixed(2)}</td>
+                    <td class="py-4 px-4">
+                        <button onclick="viewMovementDetail(${movement.invoiceId})" class="btn-primary px-3 py-1 rounded text-sm font-semibold transition-all">
+                            Ver Detalle
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getFilteredMovements() {
+            let movements = [...appData.movements];
+
+            const type = document.getElementById('filterMovementType').value;
+            const date = document.getElementById('filterMovementDate').value;
+
+            if (type) {
+                movements = movements.filter(m => m.type === type);
+            }
+
+            if (date) {
+                movements = movements.filter(m => m.date === date);
+            }
+
+            return movements.sort((a, b) => new Date(b.date) - new Date(a.date));
+        }
+
+        function filterMovements() {
+            renderMovements();
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('es-ES', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+
+        function viewMovementDetail(invoiceId) {
+            const movement = appData.movements.find(m => m.invoiceId === invoiceId);
+            if (!movement) return;
+
+            const content = document.getElementById('movementDetailContent');
+            content.innerHTML = `
+                <div class="space-y-4">
+                    <div class="glass-card p-4 rounded-lg">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-sm text-gray-400">ID Factura</p>
+                                <p class="font-bold mono text-xl">#${String(movement.invoiceId).padStart(6, '0')}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-400">Tipo</p>
+                                <span class="badge ${movement.type === 'ENTRADA' ? 'badge-entrada' : 'badge-venta'}">${movement.type}</span>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-400">Realizado Por</p>
+                                <p class="font-semibold">${movement.userName}</p>
+                                <p class="text-xs text-gray-400 mono">ID Usuario: ${movement.userId}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-400">Fecha</p>
+                                <p class="font-semibold">${formatDate(movement.date)}</p>
+                            </div>
+                            <div class="col-span-2">
+                                <p class="text-sm text-gray-400">Total</p>
+                                <p class="font-bold text-green-400 text-2xl">$${movement.total.toFixed(2)}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-4 rounded-lg">
+                        <h4 class="font-bold mb-4 text-lg">Productos</h4>
+                        <div class="space-y-3">
+                            ${movement.products.map(item => `
+                                <div class="bg-white/5 p-3 rounded-lg">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div>
+                                            <p class="font-semibold">${item.productName}</p>
+                                            <p class="text-sm text-gray-400 mono">ID: #${String(item.productId).padStart(4, '0')}</p>
+                                        </div>
+                                        <span class="badge badge-entrada">${item.quantity} unidades</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-gray-400">Precio unitario: $${item.price.toFixed(2)}</span>
+                                        <span class="font-semibold text-green-400">Total: $${item.total.toFixed(2)}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('movementDetailModal').classList.remove('hidden');
+            document.getElementById('movementDetailModal').classList.add('flex');
+        }
+
+        function closeMovementDetailModal() {
+            document.getElementById('movementDetailModal').classList.add('hidden');
+            document.getElementById('movementDetailModal').classList.remove('flex');
+        }
+
+        // ========== ENTRY MODAL ==========
+        function openEntryModal() {
+            const modal = document.getElementById('entryModal');
+            const form = document.getElementById('entryForm');
+            
+            form.reset();
+            
+            const list = document.getElementById('entryProductsList');
+            list.innerHTML = '';
+            addEntryProduct();
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEntryModal() {
+            document.getElementById('entryModal').classList.add('hidden');
+            document.getElementById('entryModal').classList.remove('flex');
+        }
+
+        function addEntryProduct() {
+            const list = document.getElementById('entryProductsList');
+            const div = document.createElement('div');
+            div.className = 'entry-product-item glass-card p-4 rounded-lg';
+            div.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Producto</label>
+                        <select class="entry-product-select input-field w-full px-4 py-2 rounded-lg" required>
+                            <option value="">Seleccionar producto</option>
+                            ${appData.products.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Cantidad</label>
+                        <input type="number" class="entry-product-quantity input-field w-full px-4 py-2 rounded-lg" min="1" value="1" required>
+                    </div>
+                    <div class="flex items-end">
+                        <button type="button" onclick="removeEntryProduct(this)" class="btn-danger w-full py-2 rounded-lg font-semibold transition-all">
+                            Eliminar
+                        </button>
+                    </div>
+                </div>
+            `;
+            list.appendChild(div);
+        }
+
+        function removeEntryProduct(button) {
+            const list = document.getElementById('entryProductsList');
+            if (list.children.length > 1) {
+                button.closest('.entry-product-item').remove();
+            } else {
+                alert('Debe haber al menos un producto');
+            }
+        }
+
+        function handleEntrySubmit(e) {
+            e.preventDefault();
+            
+            const items = document.querySelectorAll('.entry-product-item');
+            const products = [];
+            let total = 0;
+
+            items.forEach(item => {
+                const productId = parseInt(item.querySelector('.entry-product-select').value);
+                const quantity = parseInt(item.querySelector('.entry-product-quantity').value);
+                
+                if (productId && quantity > 0) {
+                    const product = appData.products.find(p => p.id === productId);
+                    if (product) {
+                        const itemTotal = product.price * quantity;
+                        products.push({
+                            productId: product.id,
+                            productName: product.name,
+                            quantity: quantity,
+                            price: product.price,
+                            total: itemTotal
+                        });
+                        total += itemTotal;
+                        product.quantity += quantity;
+                    }
+                }
+            });
+
+            if (products.length === 0) {
+                alert('Debe agregar al menos un producto');
+                return;
+            }
+
+            const movement = {
+                invoiceId: appData.nextInvoiceId++,
+                type: 'ENTRADA',
+                date: new Date().toISOString().split('T')[0],
+                userId: currentUser.id,
+                userName: currentUser.name,
+                products: products,
+                total: total
+            };
+
+            appData.movements.push(movement);
+            saveData();
+            closeEntryModal();
+            renderMovements();
+            
+            if (currentView === 'dashboard') {
+                renderDashboard();
+            }
+        }
+
+        // ========== SALE MODAL ==========
+        function openSaleModal() {
+            const modal = document.getElementById('saleModal');
+            const form = document.getElementById('saleForm');
+            
+            form.reset();
+            
+            const list = document.getElementById('saleProductsList');
+            list.innerHTML = '';
+            addSaleProduct();
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSaleModal() {
+            document.getElementById('saleModal').classList.add('hidden');
+            document.getElementById('saleModal').classList.remove('flex');
+        }
+
+        function addSaleProduct() {
+            const list = document.getElementById('saleProductsList');
+            const div = document.createElement('div');
+            div.className = 'sale-product-item glass-card p-4 rounded-lg';
+            div.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Producto</label>
+                        <select class="sale-product-select input-field w-full px-4 py-2 rounded-lg" required onchange="updateSaleProductPrice(this)">
+                            <option value="">Seleccionar producto</option>
+                            ${appData.products.filter(p => p.quantity > 0).map(p => 
+                                `<option value="${p.id}" data-price="${p.price}" data-stock="${p.quantity}">${p.name} (Stock: ${p.quantity})</option>`
+                            ).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Cantidad</label>
+                        <input type="number" class="sale-product-quantity input-field w-full px-4 py-2 rounded-lg" min="1" value="1" required onchange="updateSaleProductTotal(this)">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Precio Unit.</label>
+                        <input type="number" class="sale-product-price input-field w-full px-4 py-2 rounded-lg" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Total</label>
+                        <input type="number" class="sale-product-total input-field w-full px-4 py-2 rounded-lg" readonly>
+                    </div>
+                </div>
+                <button type="button" onclick="removeSaleProduct(this)" class="btn-danger w-full mt-3 py-2 rounded-lg font-semibold transition-all">
+                    Eliminar
+                </button>
+            `;
+            list.appendChild(div);
+        }
+
+        function removeSaleProduct(button) {
+            const list = document.getElementById('saleProductsList');
+            if (list.children.length > 1) {
+                button.closest('.sale-product-item').remove();
+                updateSaleGrandTotal();
+            } else {
+                alert('Debe haber al menos un producto');
+            }
+        }
+
+        function updateSaleProductPrice(select) {
+            const item = select.closest('.sale-product-item');
+            const option = select.options[select.selectedIndex];
+            const price = parseFloat(option.dataset.price) || 0;
+            const maxStock = parseInt(option.dataset.stock) || 0;
+            
+            const priceInput = item.querySelector('.sale-product-price');
+            const quantityInput = item.querySelector('.sale-product-quantity');
+            
+            priceInput.value = price.toFixed(2);
+            quantityInput.max = maxStock;
+            quantityInput.value = Math.min(parseInt(quantityInput.value) || 1, maxStock);
+            
+            updateSaleProductTotal(quantityInput);
+        }
+
+        function updateSaleProductTotal(input) {
+            const item = input.closest('.sale-product-item');
+            const quantity = parseInt(input.value) || 0;
+            const price = parseFloat(item.querySelector('.sale-product-price').value) || 0;
+            const totalInput = item.querySelector('.sale-product-total');
+            
+            totalInput.value = (quantity * price).toFixed(2);
+            updateSaleGrandTotal();
+        }
+
+        function updateSaleGrandTotal() {
+            const items = document.querySelectorAll('.sale-product-item');
+            let grandTotal = 0;
+            
+            items.forEach(item => {
+                const total = parseFloat(item.querySelector('.sale-product-total').value) || 0;
+                grandTotal += total;
+            });
+            
+            document.getElementById('saleGrandTotal').textContent = `$${grandTotal.toFixed(2)}`;
+        }
+
+        function handleSaleSubmit(e) {
+            e.preventDefault();
+            
+            const items = document.querySelectorAll('.sale-product-item');
+            const products = [];
+            let total = 0;
+
+            for (let item of items) {
+                const select = item.querySelector('.sale-product-select');
+                const productId = parseInt(select.value);
+                const quantity = parseInt(item.querySelector('.sale-product-quantity').value);
+                
+                if (!productId || quantity <= 0) {
+                    alert('Por favor complete todos los campos');
+                    return;
+                }
+                
+                const product = appData.products.find(p => p.id === productId);
+                if (!product) {
+                    alert('Producto no encontrado');
+                    return;
+                }
+                
+                if (product.quantity < quantity) {
+                    alert(`Stock insuficiente para ${product.name}. Disponible: ${product.quantity}`);
+                    return;
+                }
+                
+                const itemTotal = product.price * quantity;
+                products.push({
+                    productId: product.id,
+                    productName: product.name,
+                    quantity: quantity,
+                    price: product.price,
+                    total: itemTotal
+                });
+                total += itemTotal;
+                product.quantity -= quantity;
+            }
+
+            if (products.length === 0) {
+                alert('Debe agregar al menos un producto');
+                return;
+            }
+
+            const movement = {
+                invoiceId: appData.nextInvoiceId++,
+                type: 'VENTA',
+                date: new Date().toISOString().split('T')[0],
+                userId: currentUser.id,
+                userName: currentUser.name,
+                products: products,
+                total: total
+            };
+
+            appData.movements.push(movement);
+            saveData();
+            closeSaleModal();
+            renderMovements();
+            
+            if (currentView === 'dashboard') {
+                renderDashboard();
+            }
+            if (currentView === 'products') {
+                renderProducts();
+            }
+        }
+
+        // ========== CATEGORIES ==========
+        function renderCategories() {
+            const list = document.getElementById('categoriesList');
+            
+            list.innerHTML = appData.categories.map(category => `
+                <div class="glass-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold mb-2">${category}</h3>
+                            <p class="text-sm text-gray-400">
+                                ${appData.products.filter(p => p.category === category).length} productos
+                            </p>
+                        </div>
+                        <button onclick="deleteCategory('${category}')" class="btn-danger px-4 py-2 rounded-lg font-semibold transition-all">
+                            Eliminar
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openCategoryModal() {
+            document.getElementById('categoryModal').classList.remove('hidden');
+            document.getElementById('categoryModal').classList.add('flex');
+        }
+
+        function closeCategoryModal() {
+            document.getElementById('categoryModal').classList.add('hidden');
+            document.getElementById('categoryModal').classList.remove('flex');
+            document.getElementById('categoryForm').reset();
+        }
+
+        function handleCategorySubmit(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('categoryName').value.trim();
+            
+            if (appData.categories.includes(name)) {
+                alert('Esta categoría ya existe');
+                return;
+            }
+            
+            appData.categories.push(name);
+            saveData();
+            closeCategoryModal();
+            renderCategories();
+        }
+
+        function deleteCategory(category) {
+            const productsInCategory = appData.products.filter(p => p.category === category).length;
+            
+            if (productsInCategory > 0) {
+                alert(`No se puede eliminar. Hay ${productsInCategory} producto(s) en esta categoría.`);
+                return;
+            }
+            
+            if (confirm(`¿Estás seguro de eliminar la categoría "${category}"?`)) {
+                appData.categories = appData.categories.filter(c => c !== category);
+                saveData();
+                renderCategories();
+            }
+        }
+
+        // ========== USERS ==========
+        function renderUsers() {
+            const tbody = document.getElementById('usersTableBody');
+
+            if (appData.users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-gray-400">No hay usuarios registrados</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = appData.users.map(user => `
+                <tr class="table-row">
+                    <td class="py-4 px-4 mono font-semibold">#${String(user.id).padStart(4, '0')}</td>
+                    <td class="py-4 px-4 font-semibold">${user.name}</td>
+                    <td class="py-4 px-4">
+                        ${user.username}
+                        ${user.isDemo ? '<span class="badge badge-demo ml-2">DEMO</span>' : ''}
+                    </td>
+                    <td class="py-4 px-4">${user.email}</td>
+                    <td class="py-4 px-4">
+                        <span class="badge ${user.role === 'ADMINISTRADOR' ? 'badge-admin' : 'badge-employee'}">
+                            ${user.role}
+                        </span>
+                    </td>
+                    <td class="py-4 px-4">
+                        <div class="flex gap-2">
+                            ${!user.isDemo ? `
+                                <button onclick="editUser(${user.id})" class="btn-warning px-3 py-1 rounded text-sm font-semibold transition-all">
+                                    Editar
+                                </button>
+                                <button onclick="deleteUser(${user.id})" class="btn-danger px-3 py-1 rounded text-sm font-semibold transition-all">
+                                    Eliminar
+                                </button>
+                            ` : `
+                                <span class="text-gray-500 text-sm">Usuario Demo</span>
+                            `}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openUserModal(userId = null) {
+            const modal = document.getElementById('userModal');
+            const form = document.getElementById('userForm');
+            const title = document.getElementById('userModalTitle');
+
+            form.reset();
+            
+            if (userId) {
+                const user = appData.users.find(u => u.id === userId);
+                if (user && !user.isDemo) {
+                    title.textContent = 'Editar Usuario';
+                    document.getElementById('userId').value = user.id;
+                    document.getElementById('userName').value = user.name;
+                    document.getElementById('userUsername').value = user.username;
+                    document.getElementById('userEmail').value = user.email;
+                    document.getElementById('userPassword').value = user.password;
+                    document.getElementById('userRole').value = user.role;
+                }
+            } else {
+                title.textContent = 'Nuevo Usuario';
+                document.getElementById('userId').value = '';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeUserModal() {
+            document.getElementById('userModal').classList.add('hidden');
+            document.getElementById('userModal').classList.remove('flex');
+        }
+
+        function handleUserSubmit(e) {
+            e.preventDefault();
+            
+            const userId = document.getElementById('userId').value;
+            const userData = {
+                name: document.getElementById('userName').value,
+                username: document.getElementById('userUsername').value,
+                email: document.getElementById('userEmail').value,
+                password: document.getElementById('userPassword').value,
+                role: document.getElementById('userRole').value,
+                isDemo: false
+            };
+
+            // Check if username already exists
+            const existingUser = appData.users.find(u => u.username === userData.username && u.id != userId);
+            if (existingUser) {
+                alert('Este nombre de usuario ya está en uso');
+                return;
+            }
+
+            if (userId) {
+                const index = appData.users.findIndex(u => u.id == userId);
+                appData.users[index] = { ...appData.users[index], ...userData };
+            } else {
+                userData.id = appData.nextUserId++;
+                appData.users.push(userData);
+            }
+
+            saveData();
+            closeUserModal();
+            renderUsers();
+        }
+
+        function editUser(userId) {
+            openUserModal(userId);
+        }
+
+        function deleteUser(userId) {
+            const user = appData.users.find(u => u.id === userId);
+            
+            if (user && user.isDemo) {
+                alert('No se pueden eliminar usuarios DEMO desde aquí');
+                return;
+            }
+
+            if (user && user.id === currentUser.id) {
+                alert('No puedes eliminar tu propio usuario');
+                return;
+            }
+
+            if (confirm(`¿Estás seguro de eliminar al usuario "${user.name}"?`)) {
+                appData.users = appData.users.filter(u => u.id !== userId);
+                saveData();
+                renderUsers();
+            }
+        }
+
+        // ========== START APPLICATION ==========
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
